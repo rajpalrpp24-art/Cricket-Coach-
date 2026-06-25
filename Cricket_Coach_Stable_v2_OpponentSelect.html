@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🏏 Cricket Coach</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+    body { background: linear-gradient(145deg, #0a2f1f 0%, #1a4a2e 100%); min-height: 100vh; padding: 10px; display: flex; justify-content: center; align-items: flex-start; }
+    .game-container { max-width: 500px; width: 100%; background: #f5f0e7; border-radius: 32px; padding: 16px 14px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    h1 { text-align: center; font-size: 1.5rem; color: #1e3b2a; margin-bottom: 10px; }
+    h1 small { font-size: 0.8rem; background: #2d5a3d; color: #f5e7d9; padding: 2px 12px; border-radius: 30px; display: inline-block; }
+    .setup-panel { background: #d9c8b2; padding: 14px 16px; border-radius: 28px; margin-bottom: 12px; }
+    .setup-panel label { font-weight: 600; color: #1e3b2a; font-size: 0.85rem; display: block; margin-top: 6px; }
+    .setup-panel input, .setup-panel select { width: 100%; padding: 10px 14px; border-radius: 30px; border: none; background: #f5ede3; font-size: 1rem; margin-top: 3px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+    .setup-panel .btn-start { width: 100%; margin-top: 12px; padding: 14px; background: #1e3b2a; border: none; color: white; font-weight: 700; font-size: 1.2rem; border-radius: 40px; cursor: pointer; box-shadow: 0 4px 0 #0a1f12; touch-action: manipulation; }
+    .setup-panel .btn-start:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a1f12; }
+    .hidden { display: none !important; }
+    .toss-panel { background: #cbb8a2; padding: 10px 14px; border-radius: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .toss-panel button { background: #1e3b2a; border: none; color: white; font-weight: 600; padding: 8px 18px; border-radius: 40px; font-size: 0.9rem; cursor: pointer; box-shadow: 0 3px 0 #0a1f12; touch-action: manipulation; min-height: 44px; }
+    .toss-panel button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a1f12; }
+    .toss-panel .toss-result { font-weight: 700; color: #1e3b2a; background: #efe3d2; padding: 4px 14px; border-radius: 40px; font-size: 0.85rem; }
+    .toss-decision { display: flex; gap: 8px; }
+    .toss-decision button { background: #4f6b5a; box-shadow: 0 3px 0 #2a3f31; padding: 6px 18px; font-size: 0.85rem; }
+    .scoreboard { background: #1e2b24; border-radius: 24px; padding: 12px 16px; color: #f2eee6; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 12px; box-shadow: 0 4px 0 #0d1711; margin-bottom: 10px; }
+    .score-item { display: flex; justify-content: space-between; border-bottom: 1px dashed #4b6453; padding: 4px 0; font-size: 0.8rem; }
+    .score-item span:first-child { opacity: 0.7; }
+    .score-item span:last-child { font-weight: 600; }
+    .innings-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; background: #cbb8a2; padding: 6px 14px 6px 18px; border-radius: 40px; margin-bottom: 10px; }
+    .innings-control .label { font-weight: 600; font-size: 0.85rem; }
+    .action-buttons { display: flex; gap: 8px; }
+    .action-buttons button { background: #2f4d3b; border: none; color: white; font-weight: 600; padding: 10px 18px; border-radius: 40px; font-size: 0.9rem; box-shadow: 0 3px 0 #142117; cursor: pointer; touch-action: manipulation; min-height: 44px; }
+    .action-buttons button:active { transform: translateY(3px); box-shadow: 0 1px 0 #142117; }
+    .action-buttons button:disabled { opacity: 0.4; transform: translateY(3px); box-shadow: 0 1px 0 #142117; pointer-events: none; }
+    .reset-btn { background: #7a4c3c !important; box-shadow: 0 3px 0 #4f2f23 !important; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .player-card { background: #e7dbcc; border-radius: 18px; padding: 8px 10px; box-shadow: inset 0 0 0 1px #f5ede3, 0 3px 0 #b4a18b; }
+    .player-card h4 { font-size: 0.7rem; color: #1d3424; display: flex; justify-content: space-between; border-bottom: 1px solid #b9a690; padding-bottom: 3px; margin-bottom: 3px; }
+    .player-card h4 span:last-child { font-weight: 700; font-size: 0.75rem; }
+    .player-stat { display: flex; justify-content: space-between; font-size: 0.7rem; padding: 1px 0; }
+    .non-striker-card { background: #d6cbbc; }
+    .commentary-box { background: #0f1f17; color: #d0d9c5; padding: 10px 16px; border-radius: 30px; font-style: italic; font-size: 0.85rem; border-left: 5px solid #b88a5e; min-height: 48px; margin-bottom: 6px; }
+    .footer-small { text-align: right; color: #735f4b; font-size: 0.65rem; }
+    .status-bar { background: #3a5a4a; color: white; padding: 4px 14px; border-radius: 30px; font-size: 0.75rem; text-align: center; margin-top: 6px; }
+    @media (max-width: 420px) {
+      .game-container { padding: 10px; }
+      .scoreboard { grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+      .stats-grid { grid-template-columns: 1fr; gap: 6px; }
+      .toss-panel { gap: 6px; }
+      .toss-panel button { font-size: 0.8rem; padding: 6px 14px; min-height: 38px; }
+      .action-buttons button { font-size: 0.8rem; padding: 8px 14px; min-height: 38px; }
+    }
+  </style>
+</head>
+<body>
+<div class="game-container" id="app">
+  <h1>🏏 Cricket Coach <small id="matchTypeLabel">T20</small></h1>
+
+  <!-- SETUP -->
+  <div id="setupDiv" class="setup-panel">
+    <label>👤 Your Name</label>
+    <input type="text" id="playerNameInput" placeholder="Enter name" value="Coach">
+    <label>🏏 Choose Team</label>
+    <select id="teamSelect">
+      <option value="INDIA">🇮🇳 India</option>
+      <option value="AUSTRALIA">🇦🇺 Australia</option>
+      <option value="ENGLAND">🏴 England</option>
+    </select>
+
+    <label>🥎 Opponent Team</label>
+    <select id="opponentSelect">
+      <option value="ENGLAND">🏴 England</option>
+      <option value="AUSTRALIA">🇦🇺 Australia</option>
+      <option value="INDIA">🇮🇳 India</option>
+    </select>
+    <label>📅 Match Type</label>
+    <select id="matchTypeSelect">
+      <option value="T20">T20 (20 overs)</option>
+      <option value="ODI">ODI (50 overs)</option>
+      <option value="TEST">Test (450 balls)</option>
+    </select>
+    <button class="btn-start" id="startMatchBtn">▶ Start Match</button>
+    <div class="status-bar" id="statusMsg">Ready</div>
+  </div>
+
+  <!-- GAME -->
+  <div id="gameDiv" class="hidden">
+    <div class="toss-panel">
+      <button id="tossBtn">🪙 Toss</button>
+      <span class="toss-result" id="tossResult">—</span>
+      <div id="tossDecisionDiv" class="toss-decision hidden">
+        <button id="tossBatBtn">Bat</button>
+        <button id="tossBowlBtn">Bowl</button>
+      </div>
+    </div>
+    <div class="scoreboard">
+      <div class="score-item"><span>Batting</span><span id="battingTeam">—</span></div>
+      <div class="score-item"><span>Runs</span><span id="runsDisplay">0</span></div>
+      <div class="score-item"><span>Wickets</span><span id="wicketsDisplay">0</span></div>
+      <div class="score-item"><span>Overs</span><span id="oversDisplay">0.0</span></div>
+      <div class="score-item"><span>Target</span><span id="targetDisplay">—</span></div>
+      <div class="score-item"><span>Run Rate</span><span id="runRateDisplay">0.00</span></div>
+    </div>
+    <div class="innings-control">
+      <span class="label" id="inningsLabel">⚡ Innings 1</span>
+      <div class="action-buttons">
+        <button id="ballBtn">⚡ Bowl</button>
+        <button id="resetBtn" class="reset-btn">🔄</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="player-card">
+        <h4><span>🏏 Striker</span><span id="batsmanName">—</span></h4>
+        <div class="player-stat"><span>Runs</span><span id="batsmanRuns">0</span></div>
+        <div class="player-stat"><span>Balls</span><span id="batsmanBalls">0</span></div>
+        <div class="player-stat"><span>4/6</span><span id="batsmanBoundaries">0/0</span></div>
+      </div>
+      <div class="player-card non-striker-card">
+        <h4><span>🔄 Non‑Striker</span><span id="nonStrikerName">—</span></h4>
+        <div class="player-stat"><span>Runs</span><span id="nonStrikerRuns">0</span></div>
+        <div class="player-stat"><span>Balls</span><span id="nonStrikerBalls">0</span></div>
+        <div class="player-stat"><span>4/6</span><span id="nonStrikerBoundaries">0/0</span></div>
+      </div>
+      <div class="player-card">
+        <h4><span>🎯 Bowler</span><span id="bowlerName">—</span></h4>
+        <div class="player-stat"><span>Overs</span><span id="bowlerOvers">0.0</span></div>
+        <div class="player-stat"><span>Runs Given</span><span id="bowlerRuns">0</span></div>
+        <div class="player-stat"><span>Wickets</span><span id="bowlerWickets">0</span></div>
+      </div>
+    </div>
+    <div class="commentary-box" id="commentary">🏏 Toss to begin</div>
+    <div class="footer-small" id="matchInfoFooter">T20 · 20 overs</div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    'use strict';
+
+    // ---------- TEAMS ----------
+    const TEAMS = {
+      INDIA: { name: "India", players: [
+        "Sanju Samson (WK)","Shreyas Iyer (C)","Ishan Kishan (WK)","Abhishek Sharma",
+        "Tilak Varma","Shivam Dube","Axar Patel","Washington Sundar",
+        "Varun Chakaravarthy","Ravi Bishnoi","Arshdeep Singh","Prasidh Krishna",
+        "Harshit Rana","Prince Yadav","Suryansh Shedge","Vaibhav Sooryavanshi"
+      ]},
+      ENGLAND: { name: "England", players: [
+        "Harry Brook (C)","Jos Buttler (WK)","Phil Salt (WK)","Tom Banton",
+        "Jacob Bethell","Will Jacks","James Coles","Jordan Cox (WK)",
+        "Sam Curran","Liam Dawson","Adil Rashid","Rehan Ahmed",
+        "Jofra Archer","Luke Wood","Saqib Mahmood","Josh Tongue","Sonny Baker"
+      ]},
+      AUSTRALIA: { name: "Australia", players: [
+        "Travis Head","Jake Fraser-McGurk","Mitchell Marsh","Josh Inglis",
+        "Glenn Maxwell","Tim David","Marcus Stoinis","Sean Abbott",
+        "Adam Zampa","Nathan Ellis","Spencer Johnson"
+      ]}
+    };
+
+    // ---------- STATE ----------
+    let outPlayers = [];
+
+    let S = {
+      userTeam: null, opponentTeam: null,
+      battingTeam: null, bowlingTeam: null,
+      striker: null, nonStriker: null, bowler: null,
+      sRuns: 0, sBalls: 0, sFours: 0, sSixes: 0,
+      nRuns: 0, nBalls: 0, nFours: 0, nSixes: 0,
+      bRuns: 0, bWkts: 0, bBalls: 0,
+      totalRuns: 0, totalWkts: 0, totalBalls: 0,
+      innings: 1, target: null,
+      matchOver: false, tossDone: false,
+      tossWinner: null, tossChoice: null,
+      maxBalls: 120, matchType: 'T20',
+      userName: 'Coach'
+    };
+
+    // ---------- DOM REFS ----------
+    const $ = id => document.getElementById(id);
+    const setupDiv = $('setupDiv'), gameDiv = $('gameDiv');
+    const statusMsg = $('statusMsg');
+
+    function setStatus(t) { if(statusMsg) statusMsg.textContent = t; }
+    function setComm(t) { $('commentary').textContent = t; }
+
+    // ---------- REFRESH UI ----------
+    function refresh() {
+      $('battingTeam').textContent = S.battingTeam ? S.battingTeam.name : '—';
+      $('runsDisplay').textContent = S.totalRuns;
+      $('wicketsDisplay').textContent = S.totalWkts;
+      const ov = Math.floor(S.totalBalls/6)+'.'+(S.totalBalls%6);
+      $('oversDisplay').textContent = ov;
+      $('targetDisplay').textContent = S.target !== null ? S.target : '—';
+      const rr = S.totalBalls > 0 ? (S.totalRuns/(S.totalBalls/6)).toFixed(2) : '0.00';
+      $('runRateDisplay').textContent = rr;
+      $('inningsLabel').textContent = '⚡ Innings '+S.innings+(S.innings===2?' (chase)':'');
+      $('batsmanName').textContent = S.striker || '—';
+      $('batsmanRuns').textContent = S.sRuns;
+      $('batsmanBalls').textContent = S.sBalls;
+      $('batsmanBoundaries').textContent = S.sFours+'/'+S.sSixes;
+      $('nonStrikerName').textContent = S.nonStriker || '—';
+      $('nonStrikerRuns').textContent = S.nRuns;
+      $('nonStrikerBalls').textContent = S.nBalls;
+      $('nonStrikerBoundaries').textContent = S.nFours+'/'+S.nSixes;
+      $('bowlerName').textContent = S.bowler || '—';
+      const bo = Math.floor(S.bBalls/6)+'.'+(S.bBalls%6);
+      $('bowlerOvers').textContent = bo;
+      $('bowlerRuns').textContent = S.bRuns;
+      $('bowlerWickets').textContent = S.bWkts;
+      if (S.tossWinner && S.tossChoice) {
+        const wn = S.tossWinner === 'user' ? S.userTeam.name : S.opponentTeam.name;
+        $('tossResult').textContent = wn+' ('+S.tossChoice+')';
+      } else { $('tossResult').textContent = '—'; }
+      $('ballBtn').disabled = S.matchOver || !S.tossDone || !S.battingTeam;
+      if (S.tossWinner === 'user' && !S.tossChoice) {
+        $('tossDecisionDiv').classList.remove('hidden');
+      } else {
+        $('tossDecisionDiv').classList.add('hidden');
+      }
+      $('matchTypeLabel').textContent = S.matchType;
+      $('matchInfoFooter').textContent = S.matchType+' · '+(S.maxBalls/6)+' ov';
+    }
+
+    // ---------- RESET ----------
+    function resetGame() {
+      S.battingTeam = null; S.bowlingTeam = null;
+      S.striker = null; S.nonStriker = null; S.bowler = null;
+      S.sRuns = S.sBalls = S.sFours = S.sSixes = 0;
+      S.nRuns = S.nBalls = S.nFours = S.nSixes = 0;
+      S.bRuns = S.bWkts = S.bBalls = 0;
+      S.totalRuns = S.totalWkts = S.totalBalls = 0;
+      S.innings = 1; S.target = null;
+      S.matchOver = false; S.tossDone = false;
+      S.tossWinner = null; S.tossChoice = null; outPlayers = [];
+      setComm('🏏 Toss to begin');
+      refresh();
+      $('ballBtn').disabled = true;
+      $('tossDecisionDiv').classList.add('hidden');
+    }
+
+    // ---------- START MATCH ----------
+    function startMatch() {
+      try {
+        setStatus('Starting...');
+        const name = $('playerNameInput').value.trim() || 'Coach';
+        S.userName = name;
+        const key = $('teamSelect').value;
+        if (!TEAMS[key]) { alert('Select valid team'); setStatus('Error'); return; }
+        S.userTeam = TEAMS[key];
+        const oppKey = $('opponentSelect').value;
+        if (oppKey === key) {
+          alert('Choose a different opponent team');
+          setStatus('Error');
+          return;
+        }
+        S.opponentTeam = TEAMS[oppKey];
+        const mt = $('matchTypeSelect').value;
+        S.matchType = mt;
+        if (mt === 'T20') S.maxBalls = 120;
+        else if (mt === 'ODI') S.maxBalls = 300;
+        else if (mt === 'TEST') S.maxBalls = 450;
+        setupDiv.classList.add('hidden');
+        gameDiv.classList.remove('hidden');
+        resetGame();
+        setComm('👋 '+S.userName+'! '+S.userTeam.name+' vs '+S.opponentTeam.name+'. Toss to begin.');
+        refresh();
+        setStatus('Game Ready');
+      } catch(e) { alert('Error: '+e.message); setStatus('Error'); }
+    }
+
+    // ---------- TOSS ----------
+    function doToss() {
+      if (!S.userTeam) { alert('Start match first'); return; }
+      if (S.matchOver) resetGame();
+      const winner = Math.random() < 0.5 ? 'user' : 'opponent';
+      S.tossWinner = winner;
+      S.tossChoice = null;
+      if (winner === 'user') {
+        setComm('🪙 You won! Choose Bat or Bowl');
+        $('tossDecisionDiv').classList.remove('hidden');
+      } else {
+        const choice = Math.random() < 0.5 ? 'bat' : 'bowl';
+        S.tossChoice = choice;
+        setComm('🪙 '+S.opponentTeam.name+' won and chose to '+choice);
+        proceedToss(choice);
+      }
+      refresh();
+    }
+
+    function userChoice(choice) {
+      S.tossChoice = choice;
+      $('tossDecisionDiv').classList.add('hidden');
+      setComm('🪙 You chose to '+choice);
+      proceedToss(choice);
+    }
+
+    function proceedToss(choice) {
+      const u = S.userTeam, o = S.opponentTeam;
+      if (S.tossWinner === 'user') {
+        S.battingTeam = choice === 'bat' ? u : o;
+        S.bowlingTeam = choice === 'bat' ? o : u;
+      } else {
+        S.battingTeam = choice === 'bat' ? o : u;
+        S.bowlingTeam = choice === 'bat' ? u : o;
+      }
+      S.innings = 1;
+      S.tossDone = true;
+      S.striker = S.battingTeam.players[0];
+      S.nonStriker = S.battingTeam.players[1];
+      S.bowler = S.bowlingTeam.players[0];
+      S.sRuns = S.sBalls = S.sFours = S.sSixes = 0;
+      S.nRuns = S.nBalls = S.nFours = S.nSixes = 0;
+      S.bRuns = S.bWkts = S.bBalls = 0;
+      S.totalRuns = S.totalWkts = S.totalBalls = 0;
+      S.target = null;
+      S.matchOver = false;
+      setComm('🏏 '+S.battingTeam.name+' batting first');
+      refresh();
+      $('ballBtn').disabled = false;
+    }
+
+    // ---------- GAME MECHANICS ----------
+    function swapStriker() {
+      const tn = S.striker; S.striker = S.nonStriker; S.nonStriker = tn;
+      const tr = S.sRuns, tb = S.sBalls, tf = S.sFours, ts = S.sSixes;
+      S.sRuns = S.nRuns; S.sBalls = S.nBalls; S.sFours = S.nFours; S.sSixes = S.nSixes;
+      S.nRuns = tr; S.nBalls = tb; S.nFours = tf; S.nSixes = ts;
+    }
+
+    function nextBatsman() {
+      const list = S.battingTeam.players;
+      for (let p of list) {
+        if (p !== S.striker && p !== S.nonStriker && !outPlayers.includes(p)) return p;
+      }
+      return null;
+    }
+
+    function endInnings() {
+      if (S.innings === 1) {
+        S.target = S.totalRuns + 1;
+        const tb = S.battingTeam, tbo = S.bowlingTeam;
+        S.battingTeam = tbo; S.bowlingTeam = tb;
+        S.innings = 2;
+        S.totalRuns = 0; S.totalWkts = 0; S.totalBalls = 0;
+        S.striker = S.battingTeam.players[0];
+        S.nonStriker = S.battingTeam.players[1];
+        S.bowler = S.bowlingTeam.players[0];
+        S.sRuns = S.sBalls = S.sFours = S.sSixes = 0;
+        S.nRuns = S.nBalls = S.nFours = S.nSixes = 0;
+        S.bRuns = S.bWkts = S.bBalls = 0;
+        S.matchOver = false;
+        setComm('🏏 2nd Innings! '+S.battingTeam.name+' need '+S.target+' to win');
+        refresh();
+        $('ballBtn').disabled = false;
+      } else {
+        S.matchOver = true;
+        let w = '';
+        if (S.totalRuns >= S.target) w = S.battingTeam.name+' wins!';
+        else w = S.bowlingTeam.name+' wins by '+((S.target-1)-S.totalRuns)+' runs';
+        setComm('🏆 Match Over! '+w+' | '+S.battingTeam.name+' '+S.totalRuns+'/'+S.totalWkts);
+        refresh();
+        $('ballBtn').disabled = true;
+      }
+    }
+
+    // ---------- BOWL ----------
+    function bowl() {
+      if (S.matchOver || !S.tossDone || !S.battingTeam) {
+        setComm('⛔ Toss first');
+        return;
+      }
+      const r = Math.random();
+      let runs = 0, wicket = false, legal = true, desc = '';
+      if (r < 0.04) { runs = 1; legal = false; desc = 'Wide'; }
+      else if (r < 0.07) { runs = 1; legal = false; desc = 'No-ball'; }
+      else if (r < 0.27) { runs = 0; desc = 'Dot'; }
+      else if (r < 0.57) { runs = 1; desc = '1 run'; }
+      else if (r < 0.72) { runs = 2; desc = '2 runs'; }
+      else if (r < 0.80) { runs = 3; desc = '3 runs'; }
+      else if (r < 0.92) { runs = 4; desc = 'FOUR!'; }
+      else if (r < 0.97) { runs = 6; desc = 'SIX!'; }
+      else { wicket = true; legal = true; runs = 0; desc = 'WICKET!'; }
+
+      // Wide / No-ball
+      if (!legal) {
+        S.totalRuns += runs;
+        S.bRuns += runs;
+        setComm('📢 '+desc+' +'+runs+' (rebowl)');
+        refresh(); return;
+      }
+
+      // Legal delivery
+      S.totalBalls++; S.bBalls++; S.sBalls++;
+
+      // Wicket
+      if (wicket) {
+        S.totalWkts++; S.bWkts++; outPlayers.push(S.striker);
+        const nxt = nextBatsman();
+        if (!nxt) {
+          S.matchOver = true;
+          setComm('💥 All out! '+S.battingTeam.name+' '+S.totalRuns+'/'+S.totalWkts);
+          refresh(); $('ballBtn').disabled = true;
+          endInnings(); return;
+        }
+        S.striker = nxt;
+        S.sRuns = S.sBalls = S.sFours = S.sSixes = 0;
+        setComm('🔥 '+desc+' '+S.bowler+'! New: '+S.striker);
+        refresh();
+        if (S.totalWkts >= 10) {
+          S.matchOver = true;
+          setComm('💥 All out! '+S.battingTeam.name+' '+S.totalRuns+'/'+S.totalWkts);
+          refresh(); $('ballBtn').disabled = true;
+          endInnings();
+        }
+        return;
+      }
+
+      // Runs
+      S.totalRuns += runs;
+      S.bRuns += runs;
+      S.sRuns += runs;
+      if (runs === 4) S.sFours++;
+      if (runs === 6) S.sSixes++;
+      setComm('⚡ '+desc+(runs>0?' ('+runs+')':''));
+
+
+      // Swap on odd runs
+      if (runs % 2 === 1) swapStriker();
+
+      // Over complete - change bowler
+      if (S.totalBalls % 6 === 0) {
+        const bowlers = S.bowlingTeam.players.slice(5);
+        let nextBowler = bowlers[Math.floor(Math.random() * bowlers.length)];
+        while (nextBowler === S.bowler) {
+          nextBowler = bowlers[Math.floor(Math.random() * bowlers.length)];
+        }
+        S.bowler = nextBowler;
+        setComm("🔄 New Over! Bowler changed to " + S.bowler);
+      }
+
+      // Max balls reached?
+      if (S.totalBalls >= S.maxBalls) {
+        S.matchOver = true;
+        setComm('🏏 End of innings. '+S.battingTeam.name+' '+S.totalRuns+'/'+S.totalWkts);
+        refresh(); $('ballBtn').disabled = true;
+        endInnings(); return;
+      }
+      refresh();
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    $('startMatchBtn').addEventListener('click', startMatch);
+    $('startMatchBtn').addEventListener('touchend', function(e){ e.preventDefault(); startMatch(); });
+
+    $('tossBtn').addEventListener('click', doToss);
+    $('tossBtn').addEventListener('touchend', function(e){ e.preventDefault(); doToss(); });
+
+    $('tossBatBtn').addEventListener('click', function(){ userChoice('bat'); });
+    $('tossBatBtn').addEventListener('touchend', function(e){ e.preventDefault(); userChoice('bat'); });
+
+    $('tossBowlBtn').addEventListener('click', function(){ userChoice('bowl'); });
+    $('tossBowlBtn').addEventListener('touchend', function(e){ e.preventDefault(); userChoice('bowl'); });
+
+    $('ballBtn').addEventListener('click', bowl);
+    $('ballBtn').addEventListener('touchend', function(e){ e.preventDefault(); bowl(); });
+
+    $('resetBtn').addEventListener('click', function(){
+      if (confirm('Reset match?')) { resetGame(); setComm('🔄 Reset. Toss again.'); refresh(); setStatus('Reset'); }
+    });
+
+    // ---------- INIT ----------
+    setupDiv.classList.remove('hidden');
+    gameDiv.classList.add('hidden');
+    resetGame();
+    setStatus('Ready');
+    console.log('🏏 Cricket Coach loaded. Click Start Match!');
+  })();
+</script>
+</body>
+</html>
